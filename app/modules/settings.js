@@ -3,7 +3,12 @@
 // وتطبيق القيم على الصفحة. الإعدادات تبقى في localStorage على المنصتين
 // لأن theme-init.js يحتاج قراءة متزامنة قبل أول رسم.
 
-import { DEFAULT_SETTINGS, FONT_SIZES, SETTINGS_KEY, THEMES } from "./constants.js";
+import {
+  DEFAULT_SETTINGS,
+  FONT_SIZES,
+  SETTINGS_KEY,
+  THEMES,
+} from "./constants.js";
 import { elements } from "./dom.js";
 import { detectPeriod } from "./time.js";
 import { getActivePeriod } from "./ui-state.js";
@@ -20,11 +25,14 @@ export let settings = loadSettings();
 export function normalizeSettings(raw) {
   if (!raw || typeof raw !== "object") return null;
   const lastExportAt =
-    typeof raw.lastExportAt === "string" && !Number.isNaN(Date.parse(raw.lastExportAt))
+    typeof raw.lastExportAt === "string" &&
+    !Number.isNaN(Date.parse(raw.lastExportAt))
       ? raw.lastExportAt
       : null;
   return {
-    fontSize: FONT_SIZES.includes(raw.fontSize) ? raw.fontSize : DEFAULT_SETTINGS.fontSize,
+    fontSize: FONT_SIZES.includes(raw.fontSize)
+      ? raw.fontSize
+      : DEFAULT_SETTINGS.fontSize,
     theme: THEMES.includes(raw.theme) ? raw.theme : DEFAULT_SETTINGS.theme,
     lastExportAt,
   };
@@ -79,14 +87,19 @@ const THEME_COLORS = {
 
 export function applyTheme() {
   let visualPeriod;
-  if (settings.theme === "morning" || settings.theme === "evening") visualPeriod = settings.theme;
+  if (settings.theme === "morning" || settings.theme === "evening")
+    visualPeriod = settings.theme;
   else if (settings.theme === "time") visualPeriod = detectPeriod();
   else visualPeriod = getActivePeriod();
   if (visualPeriod === lastVisualPeriod) return;
   lastVisualPeriod = visualPeriod;
   document.documentElement.dataset.period = visualPeriod;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", THEME_COLORS[visualPeriod] || THEME_COLORS.morning);
+  if (themeColor)
+    themeColor.setAttribute(
+      "content",
+      THEME_COLORS[visualPeriod] || THEME_COLORS.morning,
+    );
 }
 
 export function refreshClockTheme() {
@@ -103,9 +116,15 @@ export function applySettingsToUi() {
 
 export function syncSettingsUI() {
   elements.fontButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.fontSize === settings.fontSize));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.fontSize === settings.fontSize),
+    );
   });
   elements.themeButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.theme === settings.theme));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.theme === settings.theme),
+    );
   });
 }

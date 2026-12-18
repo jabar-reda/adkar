@@ -4,6 +4,14 @@
   "private": true,
   "description": "متابعة يومية لأذكار الصباح والمساء، بدون خادم أو مكتبات خارجية.",
   "scripts": {
-    "test": "node tests/tests.js"
+    "test": "node tests/tests.js",
+    "format": "biome format . --write",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "check": "biome check .",
+    "check:write": "biome check . --write"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
   }
 }

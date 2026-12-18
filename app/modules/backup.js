@@ -38,8 +38,8 @@ import {
 } from "./state.js";
 import { formatBackupDate } from "./time.js";
 import { getActivePeriod } from "./ui-state.js";
-import { resetViewedDayKey } from "./view-day.js";
 import { csvCell, dayKey, itemKey, toArabicNumber } from "./utils.js";
+import { resetViewedDayKey } from "./view-day.js";
 
 // ملف الاستيراد بانتظار اختيار «دمج» أو «استبدال».
 /** @type {BackupPreview | null} */
@@ -107,8 +107,7 @@ export function updateBackupReminder() {
 
   const days = Math.max(0, Math.floor((Date.now() - exportedAt) / MS_PER_DAY));
   if (days >= BACKUP_REMINDER_DAYS) {
-    elements.backupReminder.textContent =
-      `آخر نسخة ${formatDayCount(days)} — يُنصح بتصدير نسخة جديدة.`;
+    elements.backupReminder.textContent = `آخر نسخة ${formatDayCount(days)} — يُنصح بتصدير نسخة جديدة.`;
     elements.backupReminder.classList.add("is-warning");
   } else {
     elements.backupReminder.textContent = `آخر نسخة: ${formatDayCount(days)}.`;
@@ -128,7 +127,10 @@ function validateBackup(raw) {
   }
   const fileVersion = Number(raw.schemaVersion || raw.version || 1);
   if (fileVersion > STATE_SCHEMA_VERSION) {
-    return { ok: false, reason: "هذه النسخة الاحتياطية أحدث من إصدار التطبيق الحالي." };
+    return {
+      ok: false,
+      reason: "هذه النسخة الاحتياطية أحدث من إصدار التطبيق الحالي.",
+    };
   }
   if (!raw.days || typeof raw.days !== "object" || Array.isArray(raw.days)) {
     return { ok: false, reason: "الملف لا يحتوي بيانات أذكار." };
@@ -222,7 +224,11 @@ function selectBackupText() {
 async function copyBackupText() {
   const text = elements.backupDialogText.value;
   try {
-    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
       await navigator.clipboard.writeText(text);
       elements.backupCopy.textContent = "تم النسخ ✓";
       return;
@@ -254,15 +260,18 @@ export function exportBackup() {
 
   const json = JSON.stringify(payload, null, 2);
   // داخل تطبيق أندرويد لا يعمل رابط التنزيل في WebView؛ نعرض النص للنسخ.
-  const canDownload = !(typeof ADKAR_STORAGE !== "undefined" && ADKAR_STORAGE.isNative);
+  const canDownload = !(
+    typeof ADKAR_STORAGE !== "undefined" && ADKAR_STORAGE.isNative
+  );
   if (canDownload) {
     downloadFile(json, `adkar-${dayKey()}.json`, "application/json");
   }
 
   const dayCount = Object.keys(state.days).length;
-  const status = dayCount === 0
-    ? "تم تصدير نسخة فارغة."
-    : `تم تصدير نسخة تحتوي ${formatDayTotal(dayCount)}.`;
+  const status =
+    dayCount === 0
+      ? "تم تصدير نسخة فارغة."
+      : `تم تصدير نسخة تحتوي ${formatDayTotal(dayCount)}.`;
   setBackupStatus(status);
 
   openBackupDialog({
@@ -312,10 +321,14 @@ export function exportCsv() {
 
   // BOM في بداية الملف يجعل Excel يقرأه UTF-8 فتظهر العربية سليمة.
   const csv =
-    "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    "\uFEFF" +
+    rows.map((row) => row.map(csvCell).join(",")).join("\r\n") +
+    "\r\n";
 
   // داخل تطبيق أندرويد لا يعمل تنزيل blob؛ نعرض النص للنسخ كحال نسخة JSON.
-  const canDownload = !(typeof ADKAR_STORAGE !== "undefined" && ADKAR_STORAGE.isNative);
+  const canDownload = !(
+    typeof ADKAR_STORAGE !== "undefined" && ADKAR_STORAGE.isNative
+  );
   if (!canDownload) {
     setBackupStatus(`تم تجهيز ${formatDayTotal(dateKeys.length)} بتنسيق CSV.`);
     openBackupDialog({
@@ -363,16 +376,20 @@ export function handleImportText(text) {
   }
 
   pendingImport = result;
-  elements.importSummary.textContent = result.dayCount === 0
-    ? "الملف لا يحتوي أيام مسجلة. «دمج» لن يغيّر شيئاً، و«استبدال» سيمسح كل تقدمك الحالي."
-    : `الملف يحتوي ${formatDayTotal(result.dayCount)}، آخرها ${formatBackupDate(
-        result.lastDate
-      )}. «دمج» يحتفظ بالعدد الأكبر لكل ذكر ويبقي إعداداتك، و«استبدال» يمسح كل ما لديك.`;
+  elements.importSummary.textContent =
+    result.dayCount === 0
+      ? "الملف لا يحتوي أيام مسجلة. «دمج» لن يغيّر شيئاً، و«استبدال» سيمسح كل تقدمك الحالي."
+      : `الملف يحتوي ${formatDayTotal(result.dayCount)}، آخرها ${formatBackupDate(
+          result.lastDate,
+        )}. «دمج» يحتفظ بالعدد الأكبر لكل ذكر ويبقي إعداداتك، و«استبدال» يمسح كل ما لديك.`;
   elements.importConfirm.hidden = false;
   elements.importFile.value = "";
   setBackupStatus("");
   if (typeof elements.importConfirm.scrollIntoView === "function") {
-    elements.importConfirm.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    elements.importConfirm.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth",
+    });
   }
 }
 
@@ -386,7 +403,8 @@ function readFileText(file) {
   if (typeof file.text === "function") return file.text();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onload = () =>
+      resolve(typeof reader.result === "string" ? reader.result : "");
     reader.onerror = () => reject(reader.error || new Error("read failed"));
     reader.readAsText(file);
   });
@@ -435,7 +453,8 @@ function mergeItemEntry(item, currentEntry, importedEntry) {
     return {
       count: 0,
       done: Boolean(
-        (currentEntry && currentEntry.done) || (importedEntry && importedEntry.done)
+        (currentEntry && currentEntry.done) ||
+          (importedEntry && importedEntry.done),
       ),
     };
   }
@@ -460,7 +479,11 @@ function mergeDayRecords(currentDay, importedDay) {
 
     SECTIONS[period].items.forEach((item) => {
       const entryKey = itemKey(period, item);
-      const entry = mergeItemEntry(item, currentRecord[entryKey], importedRecord[entryKey]);
+      const entry = mergeItemEntry(
+        item,
+        currentRecord[entryKey],
+        importedRecord[entryKey],
+      );
       if (entry) merged[period][entryKey] = entry;
     });
   });
@@ -509,7 +532,11 @@ export function applyImport() {
   const imported = pendingImport;
   // الاستيراد الصريح من المستخدم هو مسار الاسترداد عند فساد التخزين.
   unblockStorage();
-  setState({ schemaVersion: STATE_SCHEMA_VERSION, days: imported.days, stats: imported.stats });
+  setState({
+    schemaVersion: STATE_SCHEMA_VERSION,
+    days: imported.days,
+    stats: imported.stats,
+  });
   pruneDays();
   saveState();
 
@@ -523,9 +550,10 @@ export function applyImport() {
   }
 
   finishImport();
-  const status = imported.dayCount === 0
-    ? "تم استبدال التقدم بنسخة لا تحتوي أياماً."
-    : `تم استيراد ${formatDayTotal(imported.dayCount)}.`;
+  const status =
+    imported.dayCount === 0
+      ? "تم استبدال التقدم بنسخة لا تحتوي أياماً."
+      : `تم استيراد ${formatDayTotal(imported.dayCount)}.`;
   setBackupStatus(status);
   announce("تم استيراد النسخة الاحتياطية");
   openBackupDialog({ title: "تم استيراد النسخة", message: status });
@@ -535,7 +563,9 @@ export function applyMerge() {
   if (!pendingImport) return;
 
   const imported = pendingImport;
-  const addedDays = Object.keys(imported.days).filter((dateKey) => !state.days[dateKey]).length;
+  const addedDays = Object.keys(imported.days).filter(
+    (dateKey) => !state.days[dateKey],
+  ).length;
 
   // الدمج الصريح يسمح بالاسترداد من نسخة سليمة إذا كان التخزين السابق تالفاً.
   unblockStorage();
@@ -548,9 +578,10 @@ export function applyMerge() {
   saveState();
 
   finishImport();
-  const status = imported.dayCount === 0
-    ? "تم دمج النسخة، ولم تحتوِ أياماً فلم يُضف شيء."
-    : `تم دمج ${formatDayTotal(imported.dayCount)} من الملف، ${describeMergedDays(addedDays)}.`;
+  const status =
+    imported.dayCount === 0
+      ? "تم دمج النسخة، ولم تحتوِ أياماً فلم يُضف شيء."
+      : `تم دمج ${formatDayTotal(imported.dayCount)} من الملف، ${describeMergedDays(addedDays)}.`;
   setBackupStatus(status);
   announce("تم دمج النسخة الاحتياطية");
   openBackupDialog({ title: "تم دمج النسخة", message: status });
@@ -560,7 +591,11 @@ export function applyMerge() {
 elements.backupClose.addEventListener("click", closeBackupDialog);
 elements.backupCopy.addEventListener("click", copyBackupText);
 elements.backupDownload.addEventListener("click", () => {
-  downloadFile(elements.backupDialogText.value, `adkar-${dayKey()}.json`, "application/json");
+  downloadFile(
+    elements.backupDialogText.value,
+    `adkar-${dayKey()}.json`,
+    "application/json",
+  );
 });
 elements.backupVerify.addEventListener("click", () => {
   const text = elements.backupDialogText.value;

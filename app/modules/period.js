@@ -2,9 +2,9 @@
 // عرض القسم النشط: بناء القوائم، شريط التقدم، شريط المجموعة المكمّلة،
 // عنوان التبويب، والاحتفال عند الاكتمال.
 
-import { SECTIONS, SUPPLEMENTS } from "./constants.js";
 import { createItem } from "./cards.js";
 import { celebrate, celebrateSupplement } from "./celebration.js";
+import { SECTIONS, SUPPLEMENTS } from "./constants.js";
 import { closeCounter } from "./counter.js";
 import { elements } from "./dom.js";
 import { renderInsights } from "./insights.js";
@@ -12,14 +12,14 @@ import { countAllSections, countCompleted } from "./progress.js";
 import { applyTheme } from "./settings.js";
 import { state } from "./state.js";
 import { formatBackupDate, formatWeekday, updateTimeLeft } from "./time.js";
-import { hideUndo } from "./undo.js";
 import {
   getActivePeriod,
   itemControllers,
   setActivePeriod,
 } from "./ui-state.js";
-import { getViewedDayKey, isViewingToday } from "./view-day.js";
+import { hideUndo } from "./undo.js";
 import { parseDateKey, toArabicNumber } from "./utils.js";
+import { getViewedDayKey, isViewingToday } from "./view-day.js";
 
 let previousDone = null; // عدد المكتمل قبل آخر تحديث، لكشف «اكتمل الآن»
 let previousSupplementDone = null;
@@ -45,8 +45,8 @@ export function renderPeriod(period) {
   itemControllers.clear();
   elements.list.replaceChildren(
     ...section.items.map((item, index) =>
-      createItem(period, item, index, updateProgress, dateKey)
-    )
+      createItem(period, item, index, updateProgress, dateKey),
+    ),
   );
 
   const supplement = SUPPLEMENTS[period];
@@ -57,8 +57,8 @@ export function renderPeriod(period) {
     elements.supplementNote.textContent = supplement.note;
     elements.supplementList.replaceChildren(
       ...SECTIONS[supplement.period].items.map((item, index) =>
-        createItem(supplement.period, item, index, updateProgress, dateKey)
-      )
+        createItem(supplement.period, item, index, updateProgress, dateKey),
+      ),
     );
   }
 
@@ -74,7 +74,9 @@ export function renderPeriod(period) {
     : "إعادة تعيين هذا اليوم";
 
   previousDone = countCompleted(state, period, dateKey);
-  previousSupplementDone = supplement ? countCompleted(state, supplement.period, dateKey) : null;
+  previousSupplementDone = supplement
+    ? countCompleted(state, supplement.period, dateKey)
+    : null;
   insightsSignature = "";
   updateProgress();
   updateTimeLeft();
@@ -109,7 +111,9 @@ function renderViewingNote(dateKey) {
 function updateTabTitle(section, done, total) {
   const remaining = total - done;
   document.title =
-    remaining === 0 ? `✓ ${section.name}` : `(${toArabicNumber(remaining)}) ${section.name}`;
+    remaining === 0
+      ? `✓ ${section.name}`
+      : `(${toArabicNumber(remaining)}) ${section.name}`;
 }
 
 // يرسم شريط المجموعة المكمّلة (الاستيقاظ/النوم) ويعيد هل اكتملت الآن،
@@ -151,7 +155,8 @@ export function updateProgress() {
   const done = counts[getActivePeriod()];
   // «اكتمل الآن» = صار العدد المساوي للإجمالي وكان أقل منه في التحديث السابق؛
   // هذا الفرق هو ما يشغّل الاحتفال مرة واحدة لا عند كل تحديث.
-  const justCompleted = previousDone !== null && done === total && previousDone < total;
+  const justCompleted =
+    previousDone !== null && done === total && previousDone < total;
   previousDone = done;
 
   elements.progressText.textContent =
@@ -166,7 +171,9 @@ export function updateProgress() {
   const remaining = total - done;
   elements.nextButton.disabled = remaining === 0;
   elements.nextButton.textContent =
-    remaining === 0 ? "أكملت القسم" : `التالي — بقي ${toArabicNumber(remaining)}`;
+    remaining === 0
+      ? "أكملت القسم"
+      : `التالي — بقي ${toArabicNumber(remaining)}`;
 
   elements.tabs.forEach((tab) => {
     const period = tab.dataset.period;
@@ -188,5 +195,6 @@ export function updateProgress() {
   }
 
   if (justCompleted) celebrate(section);
-  if (justCompletedSupplement) celebrateSupplement(SUPPLEMENTS[getActivePeriod()]);
+  if (justCompletedSupplement)
+    celebrateSupplement(SUPPLEMENTS[getActivePeriod()]);
 }

@@ -8,6 +8,17 @@
    سكربتات كلاسيكية تعرّف قيمها على window قبل تنفيذ هذه الوحدة.
    ========================================================================== */
 
+import { renderColophon } from "./modules/about.js";
+import {
+  applyImport,
+  applyMerge,
+  cancelImport,
+  exportBackup,
+  exportCsv,
+  handleImportFile,
+  openImportPasteDialog,
+  updateBackupReminder,
+} from "./modules/backup.js";
 import {
   CLOCK_INTERVAL_MS,
   CONFIRM_WINDOW_MS,
@@ -21,17 +32,6 @@ import {
   SWIPE_MAX_DURATION_MS,
   SWIPE_MIN_DISTANCE_PX,
 } from "./modules/constants.js";
-import {
-  applyImport,
-  applyMerge,
-  cancelImport,
-  exportBackup,
-  exportCsv,
-  handleImportFile,
-  openImportPasteDialog,
-  updateBackupReminder,
-} from "./modules/backup.js";
-import { renderColophon } from "./modules/about.js";
 import { announce, elements } from "./modules/dom.js";
 import {
   getCalendarMonth,
@@ -67,25 +67,16 @@ import {
   state,
   unblockStorage,
 } from "./modules/state.js";
-import {
-  detectPeriod,
-  updateDates,
-  updateTimeLeft,
-} from "./modules/time.js";
-import { getLastAction, hideUndo } from "./modules/undo.js";
+import { detectPeriod, updateDates, updateTimeLeft } from "./modules/time.js";
 import { getActivePeriod, itemControllers } from "./modules/ui-state.js";
+import { getLastAction, hideUndo } from "./modules/undo.js";
+import { addMonths, dayKey, itemKey, startOfMonth } from "./modules/utils.js";
 import {
   getViewedDayKey,
   isViewingToday,
   resetViewedDayKey,
   setViewedDayKey,
 } from "./modules/view-day.js";
-import {
-  addMonths,
-  dayKey,
-  itemKey,
-  startOfMonth,
-} from "./modules/utils.js";
 
 let renderedDay = dayKey();
 let highlightTimer = null;
@@ -100,7 +91,7 @@ function goToNextIncomplete() {
   const section = SECTIONS[period];
   const record = getDay(getViewedDayKey())[period];
   const index = section.items.findIndex(
-    (item) => !isItemComplete(item, record[itemKey(period, item)])
+    (item) => !isItemComplete(item, record[itemKey(period, item)]),
   );
   if (index === -1) return;
 
@@ -158,14 +149,17 @@ elements.tablist.addEventListener("keydown", (event) => {
   let next = current;
 
   if (event.key === "ArrowLeft") next = (current + 1) % order.length;
-  else if (event.key === "ArrowRight") next = (current - 1 + order.length) % order.length;
+  else if (event.key === "ArrowRight")
+    next = (current - 1 + order.length) % order.length;
   else if (event.key === "Home") next = 0;
   else if (event.key === "End") next = order.length - 1;
   else return;
 
   event.preventDefault();
   renderPeriod(order[next]);
-  const nextTab = elements.tabs.find((tab) => tab.dataset.period === order[next]);
+  const nextTab = elements.tabs.find(
+    (tab) => tab.dataset.period === order[next],
+  );
   if (nextTab) nextTab.focus();
 });
 
@@ -195,7 +189,9 @@ elements.undoButton.addEventListener("click", performUndo);
 
 elements.exportButton.addEventListener("click", exportBackup);
 elements.exportCsvButton.addEventListener("click", exportCsv);
-elements.importButton.addEventListener("click", () => elements.importFile.click());
+elements.importButton.addEventListener("click", () =>
+  elements.importFile.click(),
+);
 elements.importFile.addEventListener("change", () => {
   const file = elements.importFile.files && elements.importFile.files[0];
   handleImportFile(file);
@@ -218,7 +214,8 @@ function prefersReducedMotion() {
 }
 
 function revealPeriodTop() {
-  if (!elements.title || typeof elements.title.scrollIntoView !== "function") return;
+  if (!elements.title || typeof elements.title.scrollIntoView !== "function")
+    return;
   elements.title.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
     block: "start",
@@ -273,7 +270,7 @@ elements.page.addEventListener(
       time: Date.now(),
     };
   },
-  { passive: true }
+  { passive: true },
 );
 
 elements.page.addEventListener(
@@ -294,13 +291,17 @@ elements.page.addEventListener(
     if (elapsed > SWIPE_MAX_DURATION_MS) return;
     if (Math.abs(dx) < SWIPE_MIN_DISTANCE_PX) return;
     if (Math.abs(dx) < Math.abs(dy) * SWIPE_AXIS_RATIO) return;
-    if (start.x < SWIPE_EDGE_MARGIN_PX || start.x > window.innerWidth - SWIPE_EDGE_MARGIN_PX) return;
+    if (
+      start.x < SWIPE_EDGE_MARGIN_PX ||
+      start.x > window.innerWidth - SWIPE_EDGE_MARGIN_PX
+    )
+      return;
     if (selection.length > 0) return;
 
     const nextPeriod = dx < 0 ? "evening" : "morning";
     if (nextPeriod !== getActivePeriod()) renderPeriod(nextPeriod);
   },
-  { passive: true }
+  { passive: true },
 );
 
 elements.page.addEventListener(
@@ -308,7 +309,7 @@ elements.page.addEventListener(
   () => {
     touchStart = null;
   },
-  { passive: true }
+  { passive: true },
 );
 
 /* ===== إعادة تعيين اليوم (بخطوتين) ===== */
@@ -337,7 +338,11 @@ elements.reset.addEventListener("click", () => {
   saveState();
   setSelectedCalendarKey(dateKey);
   renderPeriod(getActivePeriod());
-  announce(isViewingToday() ? "أُعيد تعيين تقدم اليوم" : "أُعيد تعيين تقدم اليوم المختار");
+  announce(
+    isViewingToday()
+      ? "أُعيد تعيين تقدم اليوم"
+      : "أُعيد تعيين تقدم اليوم المختار",
+  );
 });
 
 /* ===== تغيّر اليوم أثناء بقاء الصفحة مفتوحة ===== */
@@ -397,7 +402,8 @@ window.addEventListener("storage", async (event) => {
   }
 
   if (event.key === STORAGE_KEY) {
-    const baseState = getLastPersistedState() || parseStateSnapshot(event.oldValue);
+    const baseState =
+      getLastPersistedState() || parseStateSnapshot(event.oldValue);
     unblockStorage();
     const remoteState = await loadState();
     if (isStorageBlocked()) {
@@ -410,7 +416,8 @@ window.addEventListener("storage", async (event) => {
     setState(mergedState);
     setLastPersistedState(remoteState);
     // saveState يعيد قراءة الحالة داخل القفل قبل الكتابة، فلا يعتمد على oldValue وحده.
-    if (JSON.stringify(mergedState) !== JSON.stringify(remoteState)) saveState();
+    if (JSON.stringify(mergedState) !== JSON.stringify(remoteState))
+      saveState();
     reloadStateFromStorage(mergedState);
     announce("تمت مزامنة التقدم من تبويب آخر");
     return;
@@ -436,7 +443,13 @@ applyFontSize();
 renderColophon();
 updateDates();
 updateBackupReminder();
-if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
-  navigator.storage.persist().catch(() => { /* تجاهل: غير مدعوم أو مرفوض */ });
+if (
+  typeof navigator !== "undefined" &&
+  navigator.storage &&
+  typeof navigator.storage.persist === "function"
+) {
+  navigator.storage.persist().catch(() => {
+    /* تجاهل: غير مدعوم أو مرفوض */
+  });
 }
 renderPeriod(detectPeriod());

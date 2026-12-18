@@ -31,7 +31,7 @@ function playCelebration(bar, message) {
     setTimeout(() => {
       bar.classList.remove("is-celebrating");
       celebrationTimers.delete(bar);
-    }, CELEBRATION_MS)
+    }, CELEBRATION_MS),
   );
   announce(message);
 }
@@ -62,7 +62,7 @@ export function celebrateSupplement(supplement) {
     elements.supplementBar,
     supplement.period === "wake"
       ? "أكملت أذكار الاستيقاظ — أصبح صباحك ذهبياً"
-      : "أكملت أذكار النوم — أصبح مساؤك ذهبياً"
+      : "أكملت أذكار النوم — أصبح مساؤك ذهبياً",
   );
 }
 

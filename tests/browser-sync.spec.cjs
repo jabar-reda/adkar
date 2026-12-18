@@ -15,7 +15,9 @@ const MIME = {
 
 async function main() {
   const server = http.createServer((request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
+    const pathname = decodeURIComponent(
+      new URL(request.url, "http://127.0.0.1").pathname,
+    );
     const relative = pathname === "/" ? "/index.html" : pathname;
     const file = path.resolve(ROOT, "." + relative);
     if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
@@ -27,7 +29,9 @@ async function main() {
         response.writeHead(404).end("Not found");
         return;
       }
-      response.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
+      response.writeHead(200, {
+        "Content-Type": MIME[path.extname(file)] || "application/octet-stream",
+      });
       response.end(content);
     });
   });
@@ -37,27 +41,49 @@ async function main() {
   try {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
-    const original = JSON.stringify({ schemaVersion: 2, days: {}, stats: { bestStreak: 0 } });
+    const original = JSON.stringify({
+      schemaVersion: 2,
+      days: {},
+      stats: { bestStreak: 0 },
+    });
 
     await page.goto("http://127.0.0.1:4173/index.html");
-    await page.evaluate((value) => localStorage.setItem("adkar.v1", value), original);
+    await page.evaluate(
+      (value) => localStorage.setItem("adkar.v1", value),
+      original,
+    );
     await page.goto("http://127.0.0.1:4173/tests/cross-tab-sync.html");
 
-    await page.waitForFunction(() => {
-      const result = document.getElementById("result");
-      return result && ["passed", "failed"].includes(result.dataset.result);
-    }, { timeout: 10000 });
+    await page.waitForFunction(
+      () => {
+        const result = document.getElementById("result");
+        return result && ["passed", "failed"].includes(result.dataset.result);
+      },
+      { timeout: 10000 },
+    );
 
     const result = await page.locator("#result").textContent();
-    const restored = await page.evaluate(() => localStorage.getItem("adkar.v1"));
-    if (!(await page.locator("#result").getAttribute("data-result") === "passed")) {
+    const restored = await page.evaluate(() =>
+      localStorage.getItem("adkar.v1"),
+    );
+    if (
+      !(
+        (await page.locator("#result").getAttribute("data-result")) === "passed"
+      )
+    ) {
       throw new Error(result || "Two-context browser synchronization failed");
     }
     if (restored !== original) {
-      throw new Error("The browser fixture did not restore the pre-existing progress snapshot");
+      throw new Error(
+        "The browser fixture did not restore the pre-existing progress snapshot",
+      );
     }
-    process.stdout.write("PASS two independent browser contexts preserve both concurrent updates\n");
-    process.stdout.write("PASS browser fixture restores the original progress snapshot\n");
+    process.stdout.write(
+      "PASS two independent browser contexts preserve both concurrent updates\n",
+    );
+    process.stdout.write(
+      "PASS browser fixture restores the original progress snapshot\n",
+    );
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => server.close(resolve));

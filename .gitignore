@@ -18,6 +18,9 @@ adkar.zip
 # ملفات محلية مؤقتة وأرشيفات (غير متتبعة)
 _local/
 
+# اعتماديات Node (جذر المشروع)
+node_modules/
+
 # بناء APK (يتولد داخل CI)
 apk/android/
 apk/node_modules/

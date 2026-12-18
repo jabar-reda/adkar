@@ -6,8 +6,8 @@ import { openCounter } from "./counter.js";
 import { announce, appendDhikrText } from "./dom.js";
 import { hasProgress, isItemComplete } from "./progress.js";
 import { getEntry, setEntry } from "./state.js";
-import { showUndo } from "./undo.js";
 import { itemControllers } from "./ui-state.js";
+import { showUndo } from "./undo.js";
 import { itemKey, toArabicNumber } from "./utils.js";
 
 /**
@@ -83,7 +83,9 @@ function buildItemCard(item, index, entryKey) {
   counterButton.className = "counter-open";
   counterButton.textContent = "عدّ";
   counterButton.setAttribute("aria-label", `فتح العدّاد: ${item.title}`);
-  counterButton.addEventListener("click", () => openCounter(entryKey, counterButton));
+  counterButton.addEventListener("click", () =>
+    openCounter(entryKey, counterButton),
+  );
 
   const pill = document.createElement("button");
   pill.type = "button";
@@ -118,7 +120,10 @@ function paintItemCard(nodes, item, progress) {
   nodes.pill.classList.toggle("is-done", complete);
   nodes.pill.textContent = complete ? "تم ✓" : buildLabel(item, progress);
   nodes.pill.setAttribute("aria-disabled", String(complete));
-  nodes.pill.setAttribute("aria-label", buildAriaLabel(item, progress, complete));
+  nodes.pill.setAttribute(
+    "aria-label",
+    buildAriaLabel(item, progress, complete),
+  );
   if (item.count <= 1) {
     nodes.pill.setAttribute("aria-pressed", String(complete));
   }
@@ -152,7 +157,12 @@ export function createItem(period, item, index, onProgressChange, dateKey) {
   }
 
   function persist() {
-    setEntry(period, entryKey, { count: progress.count, done: progress.done }, dateKey);
+    setEntry(
+      period,
+      entryKey,
+      { count: progress.count, done: progress.done },
+      dateKey,
+    );
   }
 
   function snapshot() {
@@ -176,7 +186,7 @@ export function createItem(period, item, index, onProgressChange, dateKey) {
       entryKey,
       item.title,
       before,
-      isItemComplete(item, progress) ? "تم إكمال" : "تم تسجيل"
+      isItemComplete(item, progress) ? "تم إكمال" : "تم تسجيل",
     );
 
     if (isItemComplete(item, progress)) {

@@ -3,9 +3,9 @@
 
 import { PERIOD_WINDOWS } from "./constants.js";
 import { elements } from "./dom.js";
-import { isViewingToday } from "./view-day.js";
-import { formatDuration } from "./utils.js";
 import { getActivePeriod } from "./ui-state.js";
+import { formatDuration } from "./utils.js";
+import { isViewingToday } from "./view-day.js";
 
 // إنشاء Intl.DateTimeFormat مكلف، لذا ننشئ كل منسّق مرة واحدة بدل مرة لكل خلية تقويم.
 /**
@@ -47,7 +47,9 @@ const formatters = {
  * @returns {string}
  */
 function formatGregorian(date) {
-  return formatters.gregorian ? formatters.gregorian.format(date) : date.toLocaleDateString();
+  return formatters.gregorian
+    ? formatters.gregorian.format(date)
+    : date.toLocaleDateString();
 }
 
 /**
@@ -142,5 +144,8 @@ export function updateTimeLeft() {
     elements.timeLeft.textContent = "";
     return;
   }
-  elements.timeLeft.textContent = describePeriodTime(getActivePeriod(), new Date());
+  elements.timeLeft.textContent = describePeriodTime(
+    getActivePeriod(),
+    new Date(),
+  );
 }

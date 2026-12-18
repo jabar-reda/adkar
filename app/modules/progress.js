@@ -38,14 +38,18 @@ export const hasProgress = (entry) => entry.count > 0 || entry.done;
 export const sanitizeStats = (raw) => {
   const best = Number(raw && raw.bestStreak);
   const current = Number(raw && raw.currentStreak);
-  const date = raw && typeof raw.currentStreakDate === "string" &&
+  const date =
+    raw &&
+    typeof raw.currentStreakDate === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(raw.currentStreakDate) &&
-    isRealDateKey(raw.currentStreakDate) && raw.currentStreakDate <= dayKey()
-    ? raw.currentStreakDate
-    : null;
+    isRealDateKey(raw.currentStreakDate) &&
+    raw.currentStreakDate <= dayKey()
+      ? raw.currentStreakDate
+      : null;
   return {
     bestStreak: Number.isFinite(best) ? Math.max(0, Math.floor(best)) : 0,
-    currentStreak: date && Number.isFinite(current) ? Math.max(0, Math.floor(current)) : 0,
+    currentStreak:
+      date && Number.isFinite(current) ? Math.max(0, Math.floor(current)) : 0,
     currentStreakDate: date,
   };
 };
@@ -58,9 +62,19 @@ export const sanitizeStats = (raw) => {
 export function mergeStats(...sources) {
   const values = sources.map(sanitizeStats);
   const bestStreak = Math.max(0, ...values.map((value) => value.bestStreak));
-  const latestDate = values.map((value) => value.currentStreakDate).filter(Boolean).sort().slice(-1)[0] || null;
+  const latestDate =
+    values
+      .map((value) => value.currentStreakDate)
+      .filter(Boolean)
+      .sort()
+      .slice(-1)[0] || null;
   const currentStreak = latestDate
-    ? Math.max(0, ...values.filter((value) => value.currentStreakDate === latestDate).map((value) => value.currentStreak))
+    ? Math.max(
+        0,
+        ...values
+          .filter((value) => value.currentStreakDate === latestDate)
+          .map((value) => value.currentStreak),
+      )
     : 0;
   return { bestStreak, currentStreak, currentStreakDate: latestDate };
 }
@@ -76,7 +90,7 @@ export function countCompleted(state, period, dateKey = dayKey()) {
   return SECTIONS[period].items.reduce(
     (total, item) =>
       isItemComplete(item, record[itemKey(period, item)]) ? total + 1 : total,
-    0
+    0,
   );
 }
 
@@ -87,7 +101,9 @@ export function countCompleted(state, period, dateKey = dayKey()) {
  * @returns {boolean}
  */
 function isSectionComplete(state, period, dateKey) {
-  return countCompleted(state, period, dateKey) === SECTIONS[period].items.length;
+  return (
+    countCompleted(state, period, dateKey) === SECTIONS[period].items.length
+  );
 }
 
 // اكتمال اليوم = إتمام الصباح والمساء معاً؛ الأقسام المكمّلة لا تدخل فيه.
@@ -97,7 +113,10 @@ function isSectionComplete(state, period, dateKey) {
  * @returns {boolean}
  */
 export function isDayComplete(state, dateKey) {
-  return isSectionComplete(state, "morning", dateKey) && isSectionComplete(state, "evening", dateKey);
+  return (
+    isSectionComplete(state, "morning", dateKey) &&
+    isSectionComplete(state, "evening", dateKey)
+  );
 }
 
 /**
@@ -156,7 +175,9 @@ function getDayFromState(state, dateKey) {
  */
 export function isSanitizedDayComplete(day) {
   return ["morning", "evening"].every((period) =>
-    SECTIONS[period].items.every((item) => isItemComplete(item, day[period][itemKey(period, item)]))
+    SECTIONS[period].items.every((item) =>
+      isItemComplete(item, day[period][itemKey(period, item)]),
+    ),
   );
 }
 
@@ -187,13 +208,19 @@ export function updateStreakStats(state) {
   if (isDayComplete(state, today)) {
     if (stats.currentStreakDate !== today) {
       const previousStreak = isDayComplete(state, yesterday)
-        ? (stats.currentStreakDate === yesterday ? stats.currentStreak : getStreakEndingAt(state, yesterday))
+        ? stats.currentStreakDate === yesterday
+          ? stats.currentStreak
+          : getStreakEndingAt(state, yesterday)
         : 0;
       stats.currentStreak = previousStreak + 1;
       stats.currentStreakDate = today;
     }
     state.stats = stats;
-    stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak, getBestStreak(state));
+    stats.bestStreak = Math.max(
+      stats.bestStreak,
+      stats.currentStreak,
+      getBestStreak(state),
+    );
   } else if (stats.currentStreakDate === today) {
     if (isDayComplete(state, yesterday)) {
       stats.currentStreak = Math.max(0, stats.currentStreak - 1);
@@ -214,8 +241,10 @@ export function getCurrentStreak(state) {
   const today = dayKey();
   const yesterday = dayKey(addDays(new Date(), -1));
   const stats = sanitizeStats(state.stats);
-  if (stats.currentStreakDate === today && isDayComplete(state, today)) return stats.currentStreak;
-  if (stats.currentStreakDate === yesterday && isDayComplete(state, yesterday)) return stats.currentStreak;
+  if (stats.currentStreakDate === today && isDayComplete(state, today))
+    return stats.currentStreak;
+  if (stats.currentStreakDate === yesterday && isDayComplete(state, yesterday))
+    return stats.currentStreak;
   let cursor = new Date();
   if (!isDayComplete(state, today)) cursor = addDays(cursor, -1);
   return getStreakEndingAt(state, dayKey(cursor));
@@ -233,7 +262,11 @@ export function getBestStreak(state) {
   let run = 0;
   let previous = null;
   dateKeys.forEach((dateKey) => {
-    if (!isDayComplete(state, dateKey)) { run = 0; previous = dateKey; return; }
+    if (!isDayComplete(state, dateKey)) {
+      run = 0;
+      previous = dateKey;
+      return;
+    }
     run = previous && dayDifference(previous, dateKey) === 1 ? run + 1 : 1;
     previous = dateKey;
     best = Math.max(best, run);
@@ -249,7 +282,10 @@ export function getWeekSummary(state) {
   const summary = { complete: 0, morning: 0, evening: 0 };
   const today = new Date();
   for (let offset = 6; offset >= 0; offset -= 1) {
-    const completed = completionSnapshot(state, dayKey(addDays(today, -offset)));
+    const completed = completionSnapshot(
+      state,
+      dayKey(addDays(today, -offset)),
+    );
     if (completed.morning) summary.morning += 1;
     if (completed.evening) summary.evening += 1;
     if (completed.morning && completed.evening) summary.complete += 1;

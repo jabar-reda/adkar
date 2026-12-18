@@ -20,7 +20,9 @@ export const itemKey = (period, item) => period + "-" + stableItemId(item);
 
 // مفاتيح الإصدارات السابقة تُقرأ مرة واحدة ثم تُحفظ بالهوية الصريحة.
 export function previousTitleKey(period, item) {
-  const source = String(item.title || "untitled").normalize("NFKC").trim();
+  const source = String(item.title || "untitled")
+    .normalize("NFKC")
+    .trim();
   let hash = 2166136261;
   for (let index = 0; index < source.length; index += 1) {
     hash ^= source.charCodeAt(index);
@@ -50,7 +52,8 @@ export const addDays = (date, amount) => {
 export const addMonths = (date, amount) =>
   new Date(date.getFullYear(), date.getMonth() + amount, 1);
 
-export const startOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
+export const startOfMonth = (date) =>
+  new Date(date.getFullYear(), date.getMonth(), 1);
 
 /**
  * يحوّل مفتاح يوم (YYYY-MM-DD) إلى تاريخ محلي (الأشهر صفرية الأساس في Date).
@@ -78,7 +81,9 @@ export function isRealDateKey(dateKey) {
   const [year, month, day] = dateKey.split("-").map(Number);
   const date = new Date(year, month - 1, day);
   return (
-    date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
   );
 }
 

@@ -2,12 +2,12 @@
 // نافذة العدّاد الكبير: فتحها لذكر متكرر، مزامنة أرقامها، وإغلاقها
 // مع إعادة التركيز وتنفيذ الاحتفال المؤجل.
 
-import { CONFIRM_WINDOW_MS } from "./constants.js";
-import { appendDhikrText, elements, isCounterOpen } from "./dom.js";
 import {
   clearPendingCelebrations,
   releasePendingCelebrations,
 } from "./celebration.js";
+import { CONFIRM_WINDOW_MS } from "./constants.js";
+import { appendDhikrText, elements, isCounterOpen } from "./dom.js";
 import { hasProgress, isItemComplete } from "./progress.js";
 import { itemControllers } from "./ui-state.js";
 import { toArabicNumber } from "./utils.js";
@@ -29,8 +29,7 @@ function updateCounterUI() {
   const item = controller.item;
   const complete = isItemComplete(item, progress);
 
-  elements.counterCount.textContent =
-    `${toArabicNumber(progress.count)} من ${toArabicNumber(item.count)}`;
+  elements.counterCount.textContent = `${toArabicNumber(progress.count)} من ${toArabicNumber(item.count)}`;
   elements.counterFill.style.width = item.count
     ? `${Math.min(100, (progress.count / item.count) * 100)}%`
     : "0%";
@@ -116,7 +115,10 @@ export function closeCounter(options = {}) {
 elements.counterButton.addEventListener("click", () => {
   const controller = counterKey ? itemControllers.get(counterKey) : null;
   if (!controller) return;
-  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+  if (
+    typeof navigator !== "undefined" &&
+    typeof navigator.vibrate === "function"
+  ) {
     try {
       navigator.vibrate(10);
     } catch (error) {

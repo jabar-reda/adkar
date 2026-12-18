@@ -14,12 +14,7 @@ import {
 } from "./progress.js";
 import { state } from "./state.js";
 import { formatMonthLabel, formatWeekday } from "./time.js";
-import {
-  dayKey,
-  parseDateKey,
-  startOfMonth,
-  toArabicNumber,
-} from "./utils.js";
+import { dayKey, parseDateKey, startOfMonth, toArabicNumber } from "./utils.js";
 
 let calendarMonth = startOfMonth(new Date());
 let selectedCalendarKey = dayKey();
@@ -103,8 +98,7 @@ function renderCalendarDetail() {
     return;
   }
   if (!state.days[dateKey]) {
-    elements.calendarDetail.textContent =
-      `${formatWeekday(date)} ${toArabicNumber(date.getDate())} ${formatMonthLabel(date)} — لا يوجد تقدم مسجل.`;
+    elements.calendarDetail.textContent = `${formatWeekday(date)} ${toArabicNumber(date.getDate())} ${formatMonthLabel(date)} — لا يوجد تقدم مسجل.`;
     return;
   }
   const counts = countAllSections(state, dateKey);
@@ -170,7 +164,7 @@ function buildCalendarCell(date, todayKey) {
   dots.setAttribute("aria-hidden", "true");
   dots.append(
     calendarDot(completed.morning, completed.wake),
-    calendarDot(completed.evening, completed.sleep)
+    calendarDot(completed.evening, completed.sleep),
   );
 
   cell.append(number, dots);
@@ -183,7 +177,9 @@ export function renderCalendar() {
   const todayKey = dayKey(today);
   const currentMonth = startOfMonth(today);
   const oldestKey = Object.keys(state.days).sort()[0];
-  const minMonth = oldestKey ? startOfMonth(parseDateKey(oldestKey)) : currentMonth;
+  const minMonth = oldestKey
+    ? startOfMonth(parseDateKey(oldestKey))
+    : currentMonth;
 
   if (calendarMonth < minMonth) calendarMonth = new Date(minMonth);
   if (calendarMonth > currentMonth) calendarMonth = new Date(currentMonth);
@@ -217,7 +213,9 @@ export function renderInsights() {
   const todayComplete = isDayComplete(state, dayKey());
   elements.streakCurrent.textContent = toArabicNumber(getCurrentStreak(state));
   elements.streakBest.textContent = toArabicNumber(getBestStreak(state));
-  elements.streakNote.textContent = todayComplete ? "" : "أكمل اليوم للحفاظ عليها";
+  elements.streakNote.textContent = todayComplete
+    ? ""
+    : "أكمل اليوم للحفاظ عليها";
 
   const week = getWeekSummary(state);
   elements.weeklySummary.textContent =

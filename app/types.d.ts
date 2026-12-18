@@ -99,8 +99,7 @@ interface BackupPreview {
 
 /** نتيجة فحص ملف النسخة الاحتياطية. */
 type BackupFileResult =
-  | { ok: false; reason: string }
-  | ({ ok: true } & BackupPreview);
+  { ok: false; reason: string } | ({ ok: true } & BackupPreview);
 
 /** إضافات window التي تضعها ملفات app/ وbridge الخاص بـ Capacitor. */
 interface Window {

@@ -23,7 +23,11 @@ export const BACKUP_REMINDER_DAYS = 14;
 export const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 export const FONT_SIZES = CONFIG.fontSizes;
 export const THEMES = CONFIG.themes;
-export const DEFAULT_SETTINGS = { fontSize: "medium", theme: "auto", lastExportAt: null };
+export const DEFAULT_SETTINGS = {
+  fontSize: "medium",
+  theme: "auto",
+  lastExportAt: null,
+};
 export const PERIOD_WINDOWS = CONFIG.periodWindows;
 
 // مهل الواجهة بالمللي ثانية: مدة الاحتفال، إبراز «التالي»، بقاء شريط التراجع،
@@ -54,26 +58,22 @@ const { MORNING_ITEMS, WAKE_ITEMS, EVENING_ITEMS, SLEEP_ITEMS } = DATA;
 export const SECTIONS = {
   morning: {
     name: "أذكار الصباح",
-    hint:
-      "من بعد صلاة الفجر إلى طلوع الشمس، ويجوز الإتيان بها بعد ذلك عند فوات وقتها.",
+    hint: "من بعد صلاة الفجر إلى طلوع الشمس، ويجوز الإتيان بها بعد ذلك عند فوات وقتها.",
     items: MORNING_ITEMS,
   },
   evening: {
     name: "أذكار المساء",
-    hint:
-      "من بعد صلاة العصر إلى غروب الشمس، ويجوز الإتيان بها في أول الليل عند فوات ذلك.",
+    hint: "من بعد صلاة العصر إلى غروب الشمس، ويجوز الإتيان بها في أول الليل عند فوات ذلك.",
     items: EVENING_ITEMS,
   },
   wake: {
     name: "أذكار الاستيقاظ",
-    hint:
-      "تُقال عند الاستيقاظ من النوم، وهي مكمّلة لأذكار الصباح ولا تُحتسب في اكتمالها.",
+    hint: "تُقال عند الاستيقاظ من النوم، وهي مكمّلة لأذكار الصباح ولا تُحتسب في اكتمالها.",
     items: WAKE_ITEMS,
   },
   sleep: {
     name: "أذكار النوم",
-    hint:
-      "تُقال عند الفراش مباشرة، وهي مكمّلة لأذكار المساء ولا تُحتسب في اكتمالها.",
+    hint: "تُقال عند الفراش مباشرة، وهي مكمّلة لأذكار المساء ولا تُحتسب في اكتمالها.",
     items: SLEEP_ITEMS,
   },
 };
@@ -83,13 +83,11 @@ export const SUPPLEMENTS = {
   morning: {
     period: "wake",
     name: "أذكار الاستيقاظ",
-    note:
-      "تُقال عند الاستيقاظ من النوم، وهي مكمّلة لأذكار الصباح ولا تُحتسب في اكتمالها.",
+    note: "تُقال عند الاستيقاظ من النوم، وهي مكمّلة لأذكار الصباح ولا تُحتسب في اكتمالها.",
   },
   evening: {
     period: "sleep",
     name: "أذكار النوم",
-    note:
-      "تُقال عند الفراش مباشرة، وهي مكمّلة لأذكار المساء ولا تُحتسب في اكتمالها. آية الكرسي والمعوذات مذكورة في أول أذكار المساء.",
+    note: "تُقال عند الفراش مباشرة، وهي مكمّلة لأذكار المساء ولا تُحتسب في اكتمالها. آية الكرسي والمعوذات مذكورة في أول أذكار المساء.",
   },
 };
