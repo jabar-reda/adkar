@@ -12,7 +12,7 @@ import {
   getWeekSummary,
   isDayComplete,
 } from "./progress.js";
-import { state } from "./state.js";
+import { state } from "../storage/progress-store.js";
 import { formatMonthLabel, formatWeekday } from "./time.js";
 import { dayKey, parseDateKey, startOfMonth, toArabicNumber } from "./utils.js";
 

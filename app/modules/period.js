@@ -9,8 +9,8 @@ import { closeCounter } from "./counter.js";
 import { elements } from "./dom.js";
 import { renderInsights } from "./insights.js";
 import { countAllSections, countCompleted } from "./progress.js";
-import { applyTheme } from "./settings.js";
-import { state } from "./state.js";
+import { applyTheme } from "../storage/settings-store.js";
+import { state } from "../storage/progress-store.js";
 import { formatBackupDate, formatWeekday, updateTimeLeft } from "./time.js";
 import {
   getActivePeriod,

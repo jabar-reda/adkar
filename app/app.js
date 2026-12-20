@@ -1,11 +1,16 @@
 // @ts-check
 /* ==========================================================================
-   نقطة دخول التطبيق (ES module): تجمع وحدات app/modules/ وتربط أحداث
-   الصفحة وتبدأ التشغيل. منطق كل ميزة في وحدته: الثوابت، الأدوات، DOM،
-   الحالة والتخزين، التقدم، الإعدادات، الوقت، البطاقات، عرض القسم،
-   الإحصاءات، العدّاد، التراجع، والنسخ الاحتياطي.
-   التحميل عبر <script type="module">، وملفات config/storage/data تبقى
-   سكربتات كلاسيكية تعرّف قيمها على window قبل تنفيذ هذه الوحدة.
+   نقطة دخول التطبيق (ES module): تجمع وحدات app/modules/ وتربط الأحداث.
+
+   مكان التخزين والبيانات (عدّل من هنا حسب الحاجة):
+   - app/data/adhkar.js            نصوص الأذكار الثابتة
+   - app/storage/config.js         مفاتيح التخزين والافتراضيات المشتركة
+   - app/storage/adapter.js        وسيط التخزين (localStorage / Capacitor)
+   - app/storage/progress-store.js حالة التقدم (تحميل/حفظ/ترحيل/دمج/تنظيف)
+   - app/storage/settings-store.js إعدادات المستخدم (تحميل/حفظ/تطبيع)
+
+   التحميل عبر <script type="module">، وملفات data/storage/config تُحمَّل
+   كسكربتات كلاسيكية قبل هذه الوحدة.
    ========================================================================== */
 
 import { renderColophon } from "./modules/about.js";
@@ -52,7 +57,7 @@ import {
   saveSettings,
   settings,
   syncSettingsUI,
-} from "./modules/settings.js";
+} from "./storage/settings-store.js";
 import {
   getDay,
   getLastPersistedState,
@@ -66,7 +71,7 @@ import {
   setState,
   state,
   unblockStorage,
-} from "./modules/state.js";
+} from "./storage/progress-store.js";
 import { detectPeriod, updateDates, updateTimeLeft } from "./modules/time.js";
 import { getActivePeriod, itemControllers } from "./modules/ui-state.js";
 import { getLastAction, hideUndo } from "./modules/undo.js";

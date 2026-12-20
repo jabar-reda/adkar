@@ -1,5 +1,5 @@
 // @ts-check
-// إعدادات المستخدم (حجم الخط والثيم وتاريخ آخر تصدير): القراءة، الحفظ،
+// مخزن الإعدادات (مكان واحد لإعدادات المستخدم): القراءة، الحفظ، التطبيع،
 // وتطبيق القيم على الصفحة. الإعدادات تبقى في localStorage على المنصتين
 // لأن theme-init.js يحتاج قراءة متزامنة قبل أول رسم.
 
@@ -8,10 +8,10 @@ import {
   FONT_SIZES,
   SETTINGS_KEY,
   THEMES,
-} from "./constants.js";
-import { elements } from "./dom.js";
-import { detectPeriod } from "./time.js";
-import { getActivePeriod } from "./ui-state.js";
+} from "../modules/constants.js";
+import { elements } from "../modules/dom.js";
+import { detectPeriod } from "../modules/time.js";
+import { getActivePeriod } from "../modules/ui-state.js";
 
 /** @type {Settings} */
 export let settings = loadSettings();

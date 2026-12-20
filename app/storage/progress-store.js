@@ -1,6 +1,7 @@
 // @ts-check
-// الحالة المعيشة للتقدم والتخزين: التحميل، التطهير، الحفظ، الدمج بين
-// التبويبات، والوصول إلى أيام اليوم. كل قراءة/كتابة للتقدم تمر من هنا.
+// مخزن التقدم (مكان واحد لحالة التقدم والتخزين): التحميل، التطهير، الترحيل،
+// الحفظ، الدمج بين التبويبات، والوصول إلى أيام اليوم.
+// أي تعديل في "كيف تُحفظ بيانات التقدم" يبدأ من هنا.
 
 import {
   KEEP_DAYS,
@@ -8,8 +9,8 @@ import {
   SECTIONS,
   STATE_SCHEMA_VERSION,
   STORAGE_KEY,
-} from "./constants.js";
-import { announce, elements } from "./dom.js";
+} from "../modules/constants.js";
+import { announce, elements } from "../modules/dom.js";
 import {
   getBestStreak,
   isDayComplete,
@@ -18,7 +19,7 @@ import {
   mergeStats,
   sanitizeStats,
   updateStreakStats,
-} from "./progress.js";
+} from "../modules/progress.js";
 import {
   addDays,
   dayKey,
@@ -27,7 +28,7 @@ import {
   itemKey,
   legacyItemKey,
   previousTitleKey,
-} from "./utils.js";
+} from "../modules/utils.js";
 
 // الحالة الفارغة تُستعمل كبديل آمن عند تعذّر القراءة أو فساد التخزين،
 // وفيها لا شيء يُكتب فوق البيانات الأصلية.

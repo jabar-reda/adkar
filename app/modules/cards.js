@@ -5,7 +5,7 @@
 import { openCounter } from "./counter.js";
 import { announce, appendDhikrText } from "./dom.js";
 import { hasProgress, isItemComplete } from "./progress.js";
-import { getEntry, setEntry } from "./state.js";
+import { getEntry, setEntry } from "../storage/progress-store.js";
 import { itemControllers } from "./ui-state.js";
 import { showUndo } from "./undo.js";
 import { itemKey, toArabicNumber } from "./utils.js";

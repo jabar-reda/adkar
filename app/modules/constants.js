@@ -3,7 +3,8 @@
 // والأقسام الأربعة ومجموعاتها المكمّلة. لا منطق هنا.
 
 const CONFIG = window.ADKAR_CONFIG;
-if (!CONFIG) throw new Error("config.js must load before app.js");
+if (!CONFIG)
+  throw new Error("app/storage/config.js must load before app.js");
 
 export const STORAGE_KEY = CONFIG.storageKeys.state;
 export const SETTINGS_KEY = CONFIG.storageKeys.settings;
@@ -48,9 +49,9 @@ export const SWIPE_EDGE_MARGIN_PX = 24;
 export const SWIPE_AXIS_RATIO = 1.5;
 export const MS_PER_DAY = 86400000;
 
-// النصوص والقوائم الأربعة في app/data.js المحمّل قبله؛ هذا الملف منطق فقط.
+// النصوص والقوائم الأربعة في app/data/adhkar.js المحمّل قبله؛ هذا الملف منطق فقط.
 const DATA = window.ADKAR_DATA;
-if (!DATA) throw new Error("app/data.js must load before app.js");
+if (!DATA) throw new Error("app/data/adhkar.js must load before app.js");
 const { MORNING_ITEMS, WAKE_ITEMS, EVENING_ITEMS, SLEEP_ITEMS } = DATA;
 
 // الأقسام الأربعة: الأساسيان (صباح/مساء) يحدّان اكتمال اليوم،

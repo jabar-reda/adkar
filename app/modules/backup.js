@@ -25,7 +25,7 @@ import {
   replaceSettings,
   saveSettings,
   settings,
-} from "./settings.js";
+} from "../storage/settings-store.js";
 import {
   emptyDay,
   markLegacyMulkDays,
@@ -35,7 +35,7 @@ import {
   setState,
   state,
   unblockStorage,
-} from "./state.js";
+} from "../storage/progress-store.js";
 import { formatBackupDate } from "./time.js";
 import { getActivePeriod } from "./ui-state.js";
 import { csvCell, dayKey, itemKey, toArabicNumber } from "./utils.js";

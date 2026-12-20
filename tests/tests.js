@@ -28,11 +28,20 @@ if (typeof vm.SourceTextModule !== "function") {
 
 const ENTRY_FILE = path.join(ROOT, "app", "app.js");
 const MODULE_DIR = path.join(ROOT, "app", "modules");
-const MODULE_FILES = fs
-  .readdirSync(MODULE_DIR)
-  .filter((name) => name.endsWith(".js"))
-  .sort()
-  .map((name) => path.join(MODULE_DIR, name));
+const STORAGE_DIR = path.join(ROOT, "app", "storage");
+const moduleFilesIn = (dir) =>
+  fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".js"))
+    .sort()
+    .map((name) => path.join(dir, name));
+const MODULE_FILES = [
+  ...moduleFilesIn(MODULE_DIR),
+  // وحدات ES فقط من storage (adapter/config سكربتات كلاسيكية).
+  ...moduleFilesIn(STORAGE_DIR).filter((file) =>
+    /progress-store\.js$|settings-store\.js$/.test(file),
+  ),
+];
 const ENTRY_SOURCE = fs.readFileSync(ENTRY_FILE, "utf8");
 const MODULE_SOURCES = MODULE_FILES.map((file) => ({
   name: path.relative(ROOT, file).replace(/\\/g, "/"),
@@ -40,7 +49,9 @@ const MODULE_SOURCES = MODULE_FILES.map((file) => ({
 }));
 const readModule = (name) =>
   (
-    MODULE_SOURCES.find((entry) => entry.name === "app/modules/" + name) || {
+    MODULE_SOURCES.find((entry) => entry.name === "app/modules/" + name) ||
+    MODULE_SOURCES.find((entry) => entry.name === "app/storage/" + name) ||
+    MODULE_SOURCES.find((entry) => entry.name.endsWith("/" + name)) || {
       source: "",
     }
   ).source;
@@ -50,11 +61,11 @@ const APP_SOURCE = [
   ...MODULE_SOURCES.map((entry) => entry.source),
 ].join("\n");
 
-const STORAGE_SOURCE = read("app/storage.js");
+const STORAGE_SOURCE = read("app/storage/adapter.js");
 
-// بيانات الأذكار تُقرأ من app/data.js مباشرة: تقييمه في سياق معزول بـ window فارغ،
+// بيانات الأذكار تُقرأ من app/data/adhkar.js مباشرة: تقييمه في سياق معزول بـ window فارغ،
 // فلا اعتماد على تعابير نمطية تفكك نص المصدر.
-const DATA_SOURCE = read("app/data.js");
+const DATA_SOURCE = read("app/data/adhkar.js");
 const ADKAR_DATA = vm.runInNewContext(DATA_SOURCE + "\nwindow.ADKAR_DATA;", {
   window: {},
 });
@@ -94,13 +105,13 @@ function fail(message) {
   const html = read("index.html");
   const app = APP_SOURCE;
   const themeInit = read("app/theme-init.js");
-  const dataSource = read("app/data.js");
+  const dataSource = read("app/data/adhkar.js");
   const css = read("app/styles.css");
   const faviconSvg = read("app/favicon.svg");
   const faviconIco = fs.readFileSync(path.join(ROOT, "favicon.ico"));
   const testsSource = fs.readFileSync(__filename, "utf8");
 
-  const stateSource = readModule("state.js");
+  const stateSource = readModule("progress-store.js");
   const pruneBody = stateSource.slice(
     stateSource.indexOf("function pruneDays"),
     stateSource.indexOf(
@@ -116,7 +127,7 @@ function fail(message) {
     pass("streak statistics update before day pruning");
   else fail("streak statistics must update before day pruning");
 
-  if (app.includes('navigator.locks.request("adkar-progress-write"'))
+  if (/navigator\.locks\s*\.request\(\s*"adkar-progress-write"/.test(app))
     pass("cross-tab writes use the Web Locks API");
   else fail("cross-tab writes are not serialized with Web Locks");
 
@@ -165,8 +176,8 @@ function fail(message) {
 
   /* ===== الصياغة ===== */
   [
-    ["app/data.js", dataSource],
-    ["app/storage.js", STORAGE_SOURCE],
+    ["app/data/adhkar.js", dataSource],
+    ["app/storage/adapter.js", STORAGE_SOURCE],
     ["app/theme-init.js", themeInit],
   ].forEach(([name, source]) => {
     try {
@@ -246,10 +257,10 @@ function fail(message) {
 
   [
     ['<link rel="stylesheet" href="app/styles.css">', "app/styles.css"],
-    ['<script src="app/config.js"></script>', "app/config.js"],
-    ['<script src="app/storage.js"></script>', "app/storage.js"],
+    ['<script src="app/storage/config.js"></script>', "app/storage/config.js"],
+    ['<script src="app/storage/adapter.js"></script>', "app/storage/adapter.js"],
     ['<script src="app/theme-init.js"></script>', "app/theme-init.js"],
-    ['<script src="app/data.js"></script>', "app/data.js"],
+    ['<script src="app/data/adhkar.js"></script>', "app/data/adhkar.js"],
     ['<script type="module" src="app/app.js"></script>', "app/app.js"],
   ].forEach(([needle, name]) => {
     if (html.includes(needle)) pass(`index.html links ${name}`);
@@ -264,25 +275,25 @@ function fail(message) {
     fail("theme-init.js should load before the stylesheet");
   }
 
-  if (html.indexOf("app/config.js") < html.indexOf("app/storage.js")) {
-    pass("config.js loads before storage.js");
+  if (html.indexOf("app/storage/config.js") < html.indexOf("app/storage/adapter.js")) {
+    pass("storage/config.js loads before storage/adapter.js");
   } else {
-    fail("config.js must load before storage.js");
+    fail("storage/config.js must load before storage/adapter.js");
   }
 
-  if (html.indexOf("app/storage.js") < html.indexOf("app/theme-init.js")) {
-    pass("storage.js loads before theme-init.js");
+  if (html.indexOf("app/storage/adapter.js") < html.indexOf("app/theme-init.js")) {
+    pass("storage/adapter.js loads before theme-init.js");
   } else {
-    fail("storage.js must load before theme-init.js");
+    fail("storage/adapter.js must load before theme-init.js");
   }
 
   if (
-    html.indexOf("app/data.js") >= 0 &&
-    html.indexOf("app/data.js") < html.indexOf("app/app.js")
+    html.indexOf("app/data/adhkar.js") >= 0 &&
+    html.indexOf("app/data/adhkar.js") < html.indexOf("app/app.js")
   ) {
-    pass("data.js loads before app.js");
+    pass("data/adhkar.js loads before app.js");
   } else {
-    fail("data.js must load before app.js");
+    fail("data/adhkar.js must load before app.js");
   }
 
   /* ===== سياسة الأمان ===== */
@@ -441,12 +452,12 @@ function fail(message) {
 /* ===== 2) محاكاة DOM وسلوك التطبيق ===== */
 async function runSimulationTests() {
   const root = path.join(__dirname, "..");
-  const config = fs.readFileSync(path.join(root, "app", "config.js"), "utf8");
+  const config = fs.readFileSync(path.join(root, "app", "storage", "config.js"), "utf8");
   const themeInit = fs.readFileSync(
     path.join(root, "app", "theme-init.js"),
     "utf8",
   );
-  const data = fs.readFileSync(path.join(root, "app", "data.js"), "utf8");
+  const data = fs.readFileSync(path.join(root, "app", "data", "adhkar.js"), "utf8");
 
   /* ===== DOM مصغّر للاختبار ===== */
   class ClassList {
@@ -2378,7 +2389,7 @@ async function runSimulationTests() {
     });
     const mulkKey = "evening-surah-al-mulk";
     const stateModule = pageModule(
-      path.join(root, "app", "modules", "state.js"),
+      path.join(root, "app", "storage", "progress-store.js"),
     ).namespace;
     const parseSnapshot = stateModule.parseStateSnapshot;
 
@@ -2493,7 +2504,7 @@ async function runSimulationTests() {
   await runAsyncTests();
 }
 
-/* ===== اختبارات طبقة التخزين (storage.js) ===== */
+/* ===== اختبارات طبقة التخزين (storage/adapter.js) ===== */
 async function runStorageAdapterTests() {
   // فرع المتصفح: isNative=false، set/get/remove، ورفض set عند فشل localStorage.
   {
