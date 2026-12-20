@@ -8,6 +8,7 @@
   "description": "أدوات بناء APK لتطبيق أذكار في GitHub Actions فقط — لا علاقة لها بتشغيل الموقع",
   "dependencies": {
     "@capacitor/android": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@capacitor/preferences": "^8.0.0"
   },
