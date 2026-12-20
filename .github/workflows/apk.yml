@@ -47,6 +47,10 @@ jobs:
         working-directory: apk
         run: npm ci
 
+      - name: اختبارات APK
+        working-directory: apk
+        run: npm test
+
       - name: تدقيق الاعتماديات (high/critical فقط)
         working-directory: apk
         run: npm audit --audit-level=high
@@ -89,6 +93,11 @@ jobs:
           cp index.html apk/www/
           cp -r app apk/www/app
           cp favicon.ico apk/www/
+
+      - name: حقن فحص التحديث في APK
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 apk/inject_update.py "$VERSION"
 
       - name: توليد مشروع أندرويد
         working-directory: apk
