@@ -55,6 +55,17 @@ async function main() {
   );
   assert.equal(await L.fetchLatestRelease("r", async () => ({ ok: false })), null);
 
+  assert.equal(L.openDownloadUrl("https://x/a.apk", null, { open: () => {} }), "window");
+  assert.equal(
+    L.openDownloadUrl(
+      "https://x/a.apk",
+      { Plugins: { Browser: { open: async () => {} } } },
+      { open: () => {} },
+    ),
+    "browser",
+  );
+  assert.equal(L.openDownloadUrl("https://x/a.apk", null, {}), "none");
+
   console.log("ok");
 }
 

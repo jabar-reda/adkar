@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node tests/update.test.js"
+    "test": "node tests/update.test.js && python -m unittest discover -s tests -p \"test_*.py\""
   },
   "description": "أدوات بناء APK لتطبيق أذكار في GitHub Actions فقط — لا علاقة لها بتشغيل الموقع",
   "dependencies": {

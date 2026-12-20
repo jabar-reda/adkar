@@ -57,6 +57,28 @@
     }
   }
 
+  function openDownloadUrl(url, cap, win) {
+    if (typeof url !== "string" || !url) return "none";
+    try {
+      const browser = cap?.Plugins?.Browser;
+      if (browser && typeof browser.open === "function") {
+        void browser.open({ url });
+        return "browser";
+      }
+    } catch (_error) {
+      /* fall through */
+    }
+    try {
+      if (win && typeof win.open === "function") {
+        win.open(url, "_blank", "noopener");
+        return "window";
+      }
+    } catch (_error) {
+      /* ignore */
+    }
+    return "none";
+  }
+
   const api = {
     CHECK_INTERVAL_MS,
     UPDATE_STORAGE_KEY,
@@ -67,9 +89,145 @@
     pickApkAsset,
     buildReleaseUrl,
     fetchLatestRelease,
+    openDownloadUrl,
   };
 
   if (typeof window !== "undefined") {
     window.ADKAR_UPDATE_LOGIC = api;
   }
+
+  async function readStorage(key) {
+    try {
+      if (window.ADKAR_STORAGE && typeof window.ADKAR_STORAGE.get === "function") {
+        return await window.ADKAR_STORAGE.get(key);
+      }
+      return window.localStorage.getItem(key);
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  async function writeStorage(key, value) {
+    try {
+      if (window.ADKAR_STORAGE && typeof window.ADKAR_STORAGE.set === "function") {
+        await window.ADKAR_STORAGE.set(key, value);
+        return;
+      }
+      window.localStorage.setItem(key, value);
+    } catch (_error) {
+      /* ignore */
+    }
+  }
+
+  function readConfig() {
+    const cfg = window.ADKAR_UPDATE_CONFIG;
+    if (!cfg || typeof cfg !== "object") return null;
+    const repo = typeof cfg.repo === "string" && cfg.repo ? cfg.repo : DEFAULT_REPO;
+    const version = typeof cfg.version === "string" ? cfg.version : "";
+    if (!version) return null;
+    return { repo, version };
+  }
+
+  function showNotice(version, url) {
+    if (!document || !document.body) return;
+    if (document.getElementById("adkar-update-notice")) return;
+
+    const notice = document.createElement("div");
+    notice.id = "adkar-update-notice";
+    notice.setAttribute("role", "status");
+    notice.setAttribute("dir", "rtl");
+
+    const text = document.createElement("p");
+    text.className = "adkar-update-text";
+    text.textContent = `توجد نسخة جديدة (${version}). يمكنك تحميلها الآن.`;
+
+    const actions = document.createElement("div");
+    actions.className = "adkar-update-actions";
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.type = "button";
+    downloadBtn.className = "adkar-update-btn adkar-update-btn-primary";
+    downloadBtn.textContent = "تحميل الآن";
+    downloadBtn.addEventListener("click", () => {
+      openDownloadUrl(url, window.Capacitor, window);
+    });
+
+    const laterBtn = document.createElement("button");
+    laterBtn.type = "button";
+    laterBtn.className = "adkar-update-btn adkar-update-btn-secondary";
+    laterBtn.textContent = "لاحقًا";
+    laterBtn.addEventListener("click", () => {
+      notice.remove();
+    });
+
+    actions.append(downloadBtn, laterBtn);
+    notice.append(text, actions);
+    document.body.appendChild(notice);
+  }
+
+  async function runCheck(force) {
+    try {
+      const config = readConfig();
+      if (!config) return;
+
+      const raw = await readStorage(UPDATE_STORAGE_KEY);
+      let state = {};
+      if (typeof raw === "string" && raw) {
+        try {
+          state = JSON.parse(raw);
+        } catch (_error) {
+          state = {};
+        }
+      }
+
+      const now = Date.now();
+      if (!force && !isCheckDue(state.lastCheck, now, CHECK_INTERVAL_MS)) return;
+
+      state.lastCheck = now;
+      await writeStorage(UPDATE_STORAGE_KEY, JSON.stringify(state));
+
+      const release = await fetchLatestRelease(config.repo);
+      if (!release) return;
+
+      const latest = parseVersion(typeof release.tag_name === "string" ? release.tag_name : "");
+      if (!latest) return;
+      if (compareVersions(config.version, latest) >= 0) return;
+
+      const url = pickApkAsset(release);
+      if (!url) return;
+
+      if (state.notifiedVersion === latest) return;
+      state.notifiedVersion = latest;
+      state.latestVersion = latest;
+      state.latestUrl = url;
+      await writeStorage(UPDATE_STORAGE_KEY, JSON.stringify(state));
+
+      showNotice(latest, url);
+    } catch (_error) {
+      /* silent */
+    }
+  }
+
+  function bootstrap() {
+    if (typeof document === "undefined") return;
+    if (!window.ADKAR_UPDATE_CONFIG) return;
+
+    const start = () => {
+      void runCheck(false);
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start, { once: true });
+    } else {
+      start();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        void runCheck(false);
+      }
+    });
+  }
+
+  bootstrap();
 })();
