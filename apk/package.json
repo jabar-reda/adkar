@@ -2,6 +2,9 @@
   "name": "adkar-apk-build",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "test": "node tests/update.test.js"
+  },
   "description": "أدوات بناء APK لتطبيق أذكار في GitHub Actions فقط — لا علاقة لها بتشغيل الموقع",
   "dependencies": {
     "@capacitor/android": "^8.0.0",
