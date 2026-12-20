@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -33,6 +34,18 @@ def inject_before(html: str, closing_tag: str, snippet: str) -> str:
     return html[:idx] + snippet + html[idx:]
 
 
+def update_app_version(www_dir: Path, version: str) -> None:
+    config_path = www_dir / "app" / "storage" / "config.js"
+    if not config_path.exists():
+        fail(f"config.js not found: {config_path}")
+    text = config_path.read_text(encoding="utf-8")
+    new_text, count = re.subn(r'(version:\s*")[^"]+(")', rf"\g<1>{version}\2", text, count=1)
+    if count != 1:
+        fail("Could not update appMeta.version in config.js")
+    if new_text != text:
+        config_path.write_text(new_text, encoding="utf-8")
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         fail("Usage: inject_update.py <VERSION> [WWW_DIR]")
@@ -57,6 +70,8 @@ def main() -> None:
 
     config = f"window.ADKAR_UPDATE_CONFIG = {json.dumps({'repo': REPO, 'version': version}, ensure_ascii=False)};\n"
     (target_update_dir / "update-config.js").write_text(config, encoding="utf-8")
+
+    update_app_version(www_dir, version)
 
     html = index_path.read_text(encoding="utf-8")
     html = inject_csp(html)

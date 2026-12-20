@@ -18,6 +18,11 @@ class InjectUpdateTest(unittest.TestCase):
                 SOURCE_INDEX.read_text(encoding="utf-8"), encoding="utf-8"
             )
             (tmp / "update").mkdir(parents=True, exist_ok=True)
+            (tmp / "app" / "storage").mkdir(parents=True, exist_ok=True)
+            (tmp / "app" / "storage" / "config.js").write_text(
+                (ROOT / "app" / "storage" / "config.js").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
 
             subprocess.run(
                 [sys.executable, str(SCRIPT), "1.1.4", str(tmp)],
@@ -34,6 +39,8 @@ class InjectUpdateTest(unittest.TestCase):
             config = (tmp / "update" / "update-config.js").read_text(encoding="utf-8")
             self.assertIn('"1.1.4"', config)
             self.assertIn('"jabar-reda/adkar"', config)
+            app_config = (tmp / "app" / "storage" / "config.js").read_text(encoding="utf-8")
+            self.assertIn('version: "1.1.4"', app_config)
 
             subprocess.run(
                 [sys.executable, str(SCRIPT), "1.1.4", str(tmp)],
